@@ -221,37 +221,31 @@ let package = Package(
         .iOS(.v16),
     ],
     products: [
-        .library(name: "PlaneGCS", targets: ["PlaneGCS"]),
         .library(name: "PlaneGCSCxx", targets: ["PlaneGCSCxx"]),
     ],
     dependencies: [
         .package(path: "../eigen"),
     ],
     targets: [
+        // The PlaneGCS Swift facade, the planegcs-smoke executable, and
+        // the PlaneGCSTests test target are added in Task 8, together with
+        // their sources — SwiftPM rejects a target declared with no source
+        // files, which blocks building PlaneGCSCxx on its own.
         .target(
             name: "PlaneGCSCxx",
             dependencies: [
                 .product(name: "CEigen", package: "eigen"),
             ]
         ),
-        .target(
-            name: "PlaneGCS",
-            dependencies: ["PlaneGCSCxx"],
-            swiftSettings: [.interoperabilityMode(.Cxx)]
-        ),
-        .executableTarget(
-            name: "planegcs-smoke",
-            dependencies: ["PlaneGCSCxx"]
-        ),
-        .testTarget(
-            name: "PlaneGCSTests",
-            dependencies: ["PlaneGCSCxx"],
-            swiftSettings: [.interoperabilityMode(.Cxx)]
-        ),
     ],
     cxxLanguageStandard: .cxx20
 )
 ```
+
+Only `PlaneGCSCxx` is declared now. SwiftPM validates the whole package
+graph before compiling anything, and a declared target with no source
+files is a hard error — so the `PlaneGCS`, `planegcs-smoke`, and
+`PlaneGCSTests` targets are added in Task 8 when their sources exist.
 
 - [ ] **Step 4: Write `UPSTREAM.md`**
 
@@ -373,9 +367,11 @@ Run:
 cd /Volumes/CSData/Development/QInc/Projects/machina-meta/machina-scribo/deps/planegcs
 swift build --target PlaneGCSCxx 2>&1 | head -20
 ```
-Expected: FAIL — a `'Base/Console.h' file not found` or
-`'../../SketcherGlobal.h' file not found` error. This confirms the
-sources were copied and the FreeCAD coupling is the only thing missing.
+Expected: FAIL with a missing-header `fatal error` — one of `boost/...`,
+`Base/Console.h`, `FCConfig.h`, or `'../../SketcherGlobal.h'` not found
+(clang stops at the first such include per translation unit). This
+confirms the sources were copied and the only thing missing is the
+FreeCAD/Boost coupling that Tasks 4–6 remove.
 
 - [ ] **Step 4: Commit the clean snapshot**
 
@@ -868,6 +864,11 @@ git -c user.name="Eric L. Hernes" commit -m "Build PlaneGCSCxx clean: modulemap 
 ## Task 8: Swift facade placeholder, smoke executable, and tests
 
 **Files:**
+- Modify: `Package.swift` — re-add the `PlaneGCS` target + product, the
+  `planegcs-smoke` executable target, and the `PlaneGCSTests` test
+  target (the Task 2 skeleton declares only `PlaneGCSCxx`; these three
+  are declared here, alongside the sources created below, so the
+  package never has an empty declared target).
 - Create: `Sources/PlaneGCS/PlaneGCS.swift`
 - Create: `Sources/planegcs-smoke/main.cpp`
 - Create: `Tests/PlaneGCSTests/PlaneGCSTests.swift`
