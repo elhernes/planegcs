@@ -455,7 +455,63 @@ void SolverReportingManager::LogMatrix(const std::string str, MatrixIndexType ma
 #endif
 
 
-using Graph = boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS>;
+// PLANEGCS-LOCAL: replaces boost::adjacency_list +
+// boost::connected_components. Computes connected-component labels for
+// an undirected graph, numbering components in order of first vertex
+// appearance — matching Boost's connected_components numbering.
+namespace {
+class ComponentGraph
+{
+public:
+    explicit ComponentGraph(int vertexCount)
+        : parent(static_cast<std::size_t>(vertexCount))
+    {
+        for (int i = 0; i < vertexCount; ++i) {
+            parent[static_cast<std::size_t>(i)] = i;
+        }
+    }
+
+    int numVertices() const
+    {
+        return static_cast<int>(parent.size());
+    }
+
+    void addEdge(int a, int b)
+    {
+        parent[static_cast<std::size_t>(find(a))] = find(b);
+    }
+
+    // Fills `labels` (resized to numVertices()) with component ids
+    // 0..k-1 and returns k, the number of components.
+    int connectedComponents(std::vector<int>& labels)
+    {
+        labels.assign(parent.size(), -1);
+        int next = 0;
+        for (int i = 0; i < numVertices(); ++i) {
+            const int root = find(i);
+            if (labels[static_cast<std::size_t>(root)] < 0) {
+                labels[static_cast<std::size_t>(root)] = next++;
+            }
+            labels[static_cast<std::size_t>(i)] =
+                labels[static_cast<std::size_t>(root)];
+        }
+        return next;
+    }
+
+private:
+    int find(int x)
+    {
+        while (parent[static_cast<std::size_t>(x)] != x) {
+            parent[static_cast<std::size_t>(x)] =
+                parent[static_cast<std::size_t>(parent[static_cast<std::size_t>(x)])];
+            x = parent[static_cast<std::size_t>(x)];
+        }
+        return x;
+    }
+
+    std::vector<int> parent;
+};
+}  // namespace
 
 ///////////////////////////////////////
 // Solver
@@ -1776,10 +1832,8 @@ void System::initSolution(Algorithm alg)
     }
 
     // partitioning into decoupled components
-    Graph g;
-    for (int i = 0; i < int(plist.size() + clistR.size()); i++) {
-        boost::add_vertex(g);
-    }
+    // PLANEGCS-LOCAL: was boost::adjacency_list + boost::connected_components.
+    ComponentGraph g(int(plist.size() + clistR.size()));
 
     int cvtid = int(plist.size());
     for (const auto constr : clistR) {
@@ -1787,16 +1841,16 @@ void System::initSolution(Algorithm alg)
         for (const auto param : cparams) {
             MAP_pD_I::const_iterator it = pIndex.find(param);
             if (it != pIndex.end()) {
-                boost::add_edge(cvtid, it->second, g);
+                g.addEdge(cvtid, it->second);
             }
         }
         ++cvtid;
     }
 
-    VEC_I components(boost::num_vertices(g));
+    VEC_I components(g.numVertices());
     int componentsSize = 0;
     if (!components.empty()) {
-        componentsSize = boost::connected_components(g, &components[0]);
+        componentsSize = g.connectedComponents(components);
     }
 
     // identification of equality constraints and parameter reduction
