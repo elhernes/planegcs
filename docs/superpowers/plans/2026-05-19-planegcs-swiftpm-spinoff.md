@@ -290,12 +290,14 @@ Apply the diff by hand, re-checking each `// PLANEGCS-LOCAL:` site.
 
 - [ ] **Step 5: Write `LICENSE`**
 
-planegcs is LGPL-2.1-or-later (see the per-file headers in the vendored
-sources, which are authoritative). Fetch the license text:
+planegcs is LGPL-2.1-or-later (the per-file headers in the vendored
+sources carry `SPDX-License-Identifier: LGPL-2.1-or-later` and are
+authoritative). Copy the license text verbatim from the FreeCAD tree —
+the exact text FreeCAD ships, with no network dependency:
 
 ```bash
 cd /Volumes/CSData/Development/QInc/Projects/machina-meta/machina-scribo/deps/planegcs
-curl -L -o LICENSE https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+cp /Volumes/CSData/Development/github/FreeCAD/LICENSE ./LICENSE
 ```
 
 - [ ] **Step 6: Write `README.md`**
@@ -318,9 +320,12 @@ and `docs/superpowers/specs/` for the design. LGPL-2.1-or-later.
 Run:
 ```bash
 cd /Volumes/CSData/Development/QInc/Projects/machina-meta/machina-scribo/deps/planegcs
-swift package describe --type json > /dev/null && echo MANIFEST_OK
+swift package dump-package > /dev/null && echo MANIFEST_OK
 ```
-Expected: `MANIFEST_OK` (the manifest resolves; targets have no sources yet, which is fine for `describe`).
+Expected: `MANIFEST_OK`. Use `dump-package` (which only evaluates the
+manifest) — not `swift package describe`, which also validates the
+target/product graph and errors on the not-yet-populated targets
+(`target 'PlaneGCS' referenced in product 'PlaneGCS' is empty`).
 
 - [ ] **Step 8: Commit**
 
