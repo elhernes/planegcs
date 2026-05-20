@@ -112,6 +112,15 @@ module CEigen [system] {
 
 The `[system]` attribute treats Eigen headers as system headers — suppresses Eigen's warnings and relaxes modular-header strictness.
 
+> **Revised during Task 8:** the `umbrella "Eigen"` form compiles for
+> plain C++ consumers but fails when a Swift target imports a `CEigen`
+> consumer via interop — the umbrella drags in non-standalone
+> `Eigen/src/**` fragments and optional backends that need uninstalled
+> external libraries. It was replaced with an explicit per-header
+> enumeration (standalone top-level headers as `header`, everything
+> else as `textual header`). See the `eigen` repo's `module.modulemap`
+> and `UPSTREAM.md`.
+
 - [ ] **Step 5: Write `Package.swift`**
 
 ```swift
