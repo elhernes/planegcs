@@ -606,6 +606,16 @@ Replace it with:
 // PLANEGCS-LOCAL: boost/graph/graph_concepts.hpp dropped (unused).
 ```
 
+`Constraints.cpp` calls `assert()` unconditionally (its only
+`#include <cassert>` sits inside the disabled `#if DEBUG_DERIVS` guard)
+and was receiving `<cassert>` transitively through the dropped Boost
+header. So also add an explicit unconditional include near the top of
+`Constraints.cpp`'s include block:
+
+```cpp
+#include <cassert>  // PLANEGCS-LOCAL: was transitively included via boost/graph/graph_concepts.hpp
+```
+
 - [ ] **Step 6: Verify the build now fails only on the Boost.Graph code**
 
 Run:
