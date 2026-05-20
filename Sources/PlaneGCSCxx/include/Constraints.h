@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "../../SketcherGlobal.h"
+#include "planegcs_export.h"  // PLANEGCS-LOCAL: was "../../SketcherGlobal.h"
 #include "Geo.h"
 #include <optional>
 

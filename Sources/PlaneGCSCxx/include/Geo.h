@@ -25,8 +25,8 @@
 #pragma once
 
 #include "Util.h"
-#include <boost/math/constants/constants.hpp>
-#include "../../SketcherGlobal.h"
+// PLANEGCS-LOCAL: boost/math/constants dropped (unused).
+#include "planegcs_export.h"  // PLANEGCS-LOCAL: was "../../SketcherGlobal.h"
 
 #ifdef _MSC_VER
 # pragma warning(disable : 4251)

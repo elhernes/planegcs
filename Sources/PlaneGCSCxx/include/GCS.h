@@ -26,7 +26,7 @@
 
 #include <Eigen/QR>
 
-#include "../../SketcherGlobal.h"
+#include "planegcs_export.h"  // PLANEGCS-LOCAL: was "../../SketcherGlobal.h"
 #include "SubSystem.h"
 
 

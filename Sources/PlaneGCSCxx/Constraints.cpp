@@ -30,12 +30,13 @@
 #include <numbers>
 
 #include <algorithm>
+#include <cassert>  // PLANEGCS-LOCAL: was transitively included via boost/graph/graph_concepts.hpp
 #define DEBUG_DERIVS 0
 #if DEBUG_DERIVS
 # include <cassert>
 #endif
 
-#include <boost/graph/graph_concepts.hpp>
+// PLANEGCS-LOCAL: boost/graph/graph_concepts.hpp dropped (unused).
 
 #include "Constraints.h"
 

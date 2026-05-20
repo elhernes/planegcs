@@ -97,11 +97,9 @@
      }
 #endif
 
-#include <Base/Console.h>
-#include <FCConfig.h>
-
-#include <boost/graph/connected_components.hpp>
-#include <boost_graph_adjacency_list.hpp>
+// PLANEGCS-LOCAL: <Base/Console.h> -> shim; <FCConfig.h> dropped (no FC_*
+// macros used); Boost.Graph includes dropped (replaced by union-find).
+#include "planegcs_base_shim.h"
 
 using MatrixIndexType = Eigen::FullPivHouseholderQR<Eigen::MatrixXd>::IntDiagSizeVectorType;
 
